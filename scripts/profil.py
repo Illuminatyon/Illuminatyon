@@ -12,7 +12,6 @@ import collections
 import datetime as dt
 import io
 import json
-import math
 import os
 import random
 import ssl
@@ -34,12 +33,8 @@ TLS = ssl.create_default_context(cafile=certifi.where())
 INFOS = [
     ("Role", "Junior developer @ CND"),
     ("Studies", "BUT Informatique, 3rd year"),
-    ("Location", "Paris"),
     ("Next", "Engineering school, 2027"),
-]
-CONTACT = [
     ("Website", "fabioguerreiromarques.fr"),
-    ("LinkedIn", "in/fabio-guerreiro-marques"),
 ]
 # depots : sert à afficher le mois de la dernière mise à jour.
 PROJETS = [
@@ -110,12 +105,12 @@ def donnees():
         langages=[(n, t / total, couleurs[n]) for n, t in haut],
         stats=[("Commits", c["totalCommitContributions"]), ("Merged PRs", u["pullRequests"]["totalCount"]),
                ("Repos", u["repositories"]["totalCount"]), ("Stars", sum(n["stargazerCount"] for n in u["repositories"]["nodes"])),
-               ("Followers", u["followers"]["totalCount"]), ("Languages", len(tailles))],
+               ("Followers", u["followers"]["totalCount"])],
         contributions=c["contributionCalendar"]["totalContributions"], semaines=c["contributionCalendar"]["weeks"],
         maj={n: dt.date.fromisoformat(d[f"d{i}"]["pushedAt"][:10]) for i, n in enumerate(noms)}, avatar=u["avatarUrl"])
 
 
-def portrait(url, cols=74, rangs=39):
+def portrait(url, cols=58, rangs=29):
     with urllib.request.urlopen(url, timeout=30, context=TLS) as r:
         im = ImageOps.autocontrast(ImageOps.grayscale(Image.open(io.BytesIO(r.read()))), cutoff=(4, 1))
     im = im.resize((cols, rangs), Image.LANCZOS)
@@ -187,11 +182,6 @@ class Dessin:
             f"<style>{style}</style><defs>{defs}</defs>{''.join(self.corps)}</svg>\n", encoding="utf-8")
 
 
-def coins(d, x, y, l, h):
-    for cx in (x + 16, x + l - 16):
-        d(f'<path d="M{cx - 5} {y + 16}h10M{cx} {y + 11}v10" stroke="{d.t["acc"]}" stroke-width="1.5"/>')
-
-
 def titre_section(d, x, y, l, texte, taille):
     fin = d.texte(x, y, texte, taille, d.t["acc"], "mono-600")
     d(f'<path d="M{fin + 14:.1f} {y - taille * .32:.1f}H{x + l:.1f}" stroke="{d.t["bord"]}" stroke-width="1.5"/>')
@@ -228,139 +218,113 @@ def terminal(d, x, y, l, h, art):
 
 def fiche(d, x, y, l, h, data, taille, pas):
     d.rect(x, y, l, h, d.t["carte"], d.t["bord"], 14)
-    x, l, yy = x + 28, l - 56, y + 40
+    x, l, yy = x + 26, l - 52, y + 42
     titre_section(d, x, yy, l, f"{LOGIN.lower()}@github", taille)
-    for cle, val in [*INFOS, ("On GitHub", data["anciennete"])]:
+    for cle, val in INFOS:
         yy += pas
         ligne_info(d, x, yy, l, cle, val, taille)
-    yy += pas * 1.35
-    titre_section(d, x, yy, l, "contact", taille)
-    for cle, val in CONTACT:
-        yy += pas
-        ligne_info(d, x, yy, l, cle, val, taille)
-    yy += pas * 1.35
-    titre_section(d, x, yy, l, "stats", taille)
-    col = (l - 36) / 2
-    for i, (cle, val) in enumerate(data["stats"]):
-        if i % 2 == 0:
-            yy += pas
-        ligne_info(d, x + (i % 2) * (col + 36), yy, col, cle, f"{val:,}", taille, True)
+    haut = y + h - 88
+    d(f'<path d="M{x} {haut}h{l}" stroke="{d.t["bord"]}" stroke-width="1.5"/>')
+    for i, (cle, val) in enumerate(data["stats"][:4]):
+        cx = x + i * l / 4
+        d.texte(cx, haut + 42, f"{val:,}", 32, d.t["texte"], "inter-600", serre=-.02)
+        d.texte(cx, haut + 68, cle, taille * .85, d.t["doux"], "inter-500")
 
 
-def langages(d, x, y, l, h, data, taille, colonnes):
+def langages(d, x, y, l, h, data, taille):
     d.rect(x, y, l, h, d.t["carte"], d.t["bord"], 14)
-    coins(d, x, y, l, h)
-    d.texte(x + 32, y + 46, "Top languages", taille, d.t["texte"], "inter-600")
-    bx, bl, by = x + 32, l - 64, y + 70
-    clip = f"k{int(y)}"
-    d(f'<clipPath id="{clip}"><rect x="{bx}" y="{by}" width="{bl}" height="14" rx="7"/></clipPath><g clip-path="url(#{clip})">')
+    d.texte(x + 26, y + 38, "Top languages", taille, d.t["texte"], "inter-600")
+    bx, bl, by = x + 26, l - 52, y + 56
+    d(f'<clipPath id="k"><rect x="{bx}" y="{by}" width="{bl}" height="12" rx="6"/></clipPath><g clip-path="url(#k)">')
     pos = bx
     for _, part, c in data["langages"]:
-        d.rect(pos, by, max(bl * part - 3, 1), 14, c)
+        d.rect(pos, by, max(bl * part - 3, 1), 12, c)
         pos += bl * part
     d("</g>")
     for i, (nom, part, c) in enumerate(data["langages"]):
-        cx, cy = bx + (i % colonnes) * bl / colonnes, by + 52 + (i // colonnes) * taille * 1.9
-        d(f'<circle cx="{cx + 7:.1f}" cy="{cy - taille * .34:.1f}" r="7" fill="{c}"/>')
-        fin = d.texte(cx + 26, cy, nom, taille, d.t["texte"], "inter-500")
-        d.texte(fin + 9, cy, f"{part:.0%}", taille, d.t["doux"], "inter-500")
+        cx, cy = bx + (i % 2) * bl * .53, by + 44 + (i // 2) * 30
+        d(f'<circle cx="{cx + 6:.1f}" cy="{cy - taille * .34:.1f}" r="6" fill="{c}"/>')
+        fin = d.texte(cx + 21, cy, nom, taille, d.t["texte"], "inter-500")
+        d.texte(fin + 8, cy, f"{part:.0%}", taille, d.t["doux"], "inter-500")
 
 
-def calendrier(d, x, y, l, data, taille, semaines):
-    sem = data["semaines"][-semaines:]
-    pas = (l - 64) / len(sem)
-    h = 74 + pas * 7 + 24
+def calendrier(d, x, y, l, h, data, taille):
+    """Autant de semaines récentes que la largeur le permet."""
     d.rect(x, y, l, h, d.t["carte"], d.t["bord"], 14)
-    coins(d, x, y, l, h)
-    d.texte(x + 32, y + 46, f"{data['contributions']:,} contributions in the last year", taille, d.t["texte"], "inter-600")
-    for i, s in enumerate(sem):
+    d.texte(x + 26, y + 38, f"{data['contributions']:,} contributions, last 12 months", taille, d.t["texte"], "inter-600")
+    cote = (h - 74) / 7
+    n = int((l - 52) / cote)
+    pas = (l - 52) / n
+    for i, s in enumerate(data["semaines"][-n:]):
         for j in s["contributionDays"]:
-            d.rect(x + 32 + i * pas, y + 70 + j["weekday"] * pas, pas * .8, pas * .8, d.t["jours"][NIVEAUX.index(j["contributionLevel"])], r=round(pas * .18, 1))
-    return h
+            d.rect(x + 26 + i * pas, y + 54 + j["weekday"] * cote, cote * .8, cote * .8,
+                   d.t["jours"][NIVEAUX.index(j["contributionLevel"])], r=2.5)
 
 
 def tableau(theme, mobile, data, art):
-    l = 640 if mobile else 1200
-    m = 24 if mobile else 36
+    l, m = (640, 20) if mobile else (1000, 24)
     d = Dessin(l, 100, theme, "Fabio Guerreiro Marques")
-    t = d.t
-    corps = d.corps
-    larg = l - 2 * m
-    if mobile:
-        d.texte(m, 78, "Fabio", 66, t["texte"], "inter-600", serre=-.04)
-        fin = d.texte(m, 146, "Guerreiro Marques", 62, t["doux"], "inter-600", serre=-.045)
-        d.texte(fin, 146, ".", 62, t["acc"], "inter-600")
-        y = 180
-    else:
-        fin = d.texte(m, 92, "Fabio ", 76, t["texte"], "inter-600", serre=-.045)
-        fin = d.texte(fin, 92, "Guerreiro Marques", 76, t["doux"], "inter-600", serre=-.045)
-        d.texte(fin, 92, ".", 76, t["acc"], "inter-600")
-        d.texte(l - m, 88, "updated daily", 19, t["doux"], ancre="fin")
-        y = 132
+    t, larg = d.t, l - 2 * m
+    fin = d.texte(m + 2, 62, "Fabio ", 50, t["texte"], "inter-600", serre=-.045)
+    fin = d.texte(fin, 62, "Guerreiro Marques", 50, t["doux"], "inter-600", serre=-.045)
+    d.texte(fin, 62, ".", 50, t["acc"], "inter-600")
+    if not mobile:
+        d.texte(l - m, 60, "updated daily", 18, t["doux"], ancre="fin")
+    y = 88
     d(f'<path d="M0 {y}H{l}" stroke="{t["acc"]}" stroke-width="2"/>')
     d.rect(m, y - 4, 48, 8, t["acc"], r=2, attr=f' class="c" style="--d:{larg - 48}px"')
-    y += 30
-    if mobile:
-        terminal(d, m, y, larg, 560, art)
-        y += 580
-        fiche(d, m, y, larg, 560, data, 21, 38)
-        y += 580
-        langages(d, m, y, larg, 218, data, 23, 2)
-        y += 238
-        y += calendrier(d, m, y, larg, data, 23, 27)
+    y += 24
+    if mobile:  # le portrait prendrait tout l'écran d'un téléphone
+        fiche(d, m, y, larg, 292, data, 22, 35)
+        y += 308
+        langages(d, m, y, larg, 156, data, 22)
+        y += 172
+        calendrier(d, m, y, larg, 190, data, 22)
+        y += 190
     else:
-        terminal(d, m, y, 428, 490, art)
-        fiche(d, m + 452, y, larg - 452, 490, data, 21, 32.6)
-        y += 514
-        langages(d, m, y, larg, 156, data, 22, 4)
-        y += 180
-        y += calendrier(d, m, y, larg, data, 22, 53)
-    d.h = round(y + m)
-    corps.insert(0, f'<rect x=".75" y=".75" width="{l - 1.5}" height="{d.h - 1.5}" rx="20" fill="{t["fond"]}" stroke="{t["bord"]}" stroke-width="1.5"/>')
+        terminal(d, m, y, 300, 300, art)
+        fiche(d, m + 316, y, larg - 316, 300, data, 21, 35)
+        y += 316
+        langages(d, m, y, 400, 156, data, 18)
+        calendrier(d, m + 416, y, larg - 416, 156, data, 19)
+        y += 156
+    d.h = y + m
+    d.corps.insert(0, f'<rect x=".75" y=".75" width="{l - 1.5}" height="{d.h - 1.5}" rx="20" fill="{t["fond"]}" stroke="{t["bord"]}" stroke-width="1.5"/>')
     d.ecrire(f"tableau-{'mobile-' if mobile else ''}{theme}.svg")
 
 
 def carte(p, theme, mobile, data):
-    l = 640 if mobile else 1200
-    il, ih = (640, 341) if mobile else (512, 288)
-    ti = (44, 27, 21) if mobile else (40, 24, 19)
-    d = Dessin(l, 288, theme, p["nom"])
-    t = d.t
-    x, y = (28, ih + 62) if mobile else (il + 40, 66)
-    larg = l - x - (28 if mobile else 40)
-    note = p.get("note") or max(data["maj"][n] for n in p["depots"]).strftime("Updated %B %Y")
-    d.texte(x, y, p["nom"], ti[0], t["texte"], "inter-600", serre=-.03)
-    yy = y + ti[1] * .55
-    for ligne in d.lignes(p["texte"], ti[1], "inter-500", larg):
-        yy += ti[1] * 1.42
-        d.texte(x, yy, ligne, ti[1], t["doux"], "inter-500")
+    l, h, il = (640, 100, 0) if mobile else (1000, 164, 260)  # pas de vignette sur téléphone : illisible à cette taille
+    d = Dessin(l, h, theme, p["nom"])
+    t, x = d.t, il + 26
+    larg = l - x - 26
+    note = p.get("note") or max(data["maj"][n] for n in p["depots"]).strftime("Updated %b %Y")
+    d.texte(x, 46, p["nom"], 32 if mobile else 30, t["texte"], "inter-600", serre=-.03)
+    if not mobile:
+        d.texte(l - 26, 44, note, 17, t["doux"], "inter-500", ancre="fin")
+    taille, y = (24, 48) if mobile else (20, 50)
+    for ligne in d.lignes(p["texte"], taille, "inter-500", larg):
+        y += taille * 1.38
+        d.texte(x, y, ligne, taille, t["doux"], "inter-500")
     if mobile:
-        yy += 50
-        d.texte(x, yy, p["technos"], ti[2], t["acc"])
-        yy += 34
-        d.texte(x, yy, note, ti[2], t["doux"])
-        d.h = round(yy + 32)
-    else:
-        d.texte(x, 226, p["technos"], ti[2], t["acc"])
-        d.texte(x, 256, note, ti[2], t["doux"])
-    avant = [f'<clipPath id="z"><rect width="{l}" height="{d.h}" rx="16"/></clipPath><rect width="{l}" height="{d.h}" rx="16" fill="{t["carte"]}"/><g clip-path="url(#z)">']
-    texte, d.corps = d.corps, avant
-    if p["image"]:
+        y += 38
+        d.h = round(y + 26)
+    d.texte(x, y if mobile else h - 22, p["technos"], 20 if mobile else 18, t["acc"])
+    texte, d.corps = d.corps, [f'<clipPath id="z"><rect width="{l}" height="{d.h}" rx="14"/></clipPath>'
+                               f'<rect width="{l}" height="{d.h}" rx="14" fill="{t["carte"]}"/><g clip-path="url(#z)">']
+    if p["image"] and not mobile:
         img = base64.b64encode((ICI / f"vignettes/{p['image'].format(theme=theme)}.webp").read_bytes()).decode()
-        d(f'<image width="{il}" height="{ih}" preserveAspectRatio="xMinYMid slice" href="data:image/webp;base64,{img}"/>')
-    else:  # projet confidentiel : aucun visuel réel, seulement un motif de caractères
+        d(f'<image width="{il}" height="{h}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,{img}"/>')
+    elif not mobile:  # projet confidentiel : aucun visuel réel, seulement un motif de caractères
         s, hasard = THEMES["sombre"], random.Random(7)
-        d(f'<clipPath id="q"><rect width="{il}" height="{ih}"/></clipPath><g clip-path="url(#q)">')
-        d.rect(0, 0, il, ih, s["fond"])
-        for r in range(math.ceil(ih / 24)):
-            for c in range(math.ceil(il / 100)):
-                d.texte(12 + c * 101, 22 + r * 24, "".join(hasard.choice("01#/:.+x") for _ in range(7)), 20, hasard.choice(["#1f1d33", "#2a2650", "#3a3470"]))
-        d("</g>")
-        larg_n = d.largeur("private code", 22, "mono-600") + 44
-        d.rect((il - larg_n) / 2, ih / 2 - 26, larg_n, 52, s["fond"], s["acc"], 26)
-        d.texte((il - larg_n) / 2 + 22, ih / 2 + 7, "private code", 22, s["texte"], "mono-600")
+        d.rect(0, 0, il, h, s["fond"])
+        for r in range(8):
+            d.texte(6, 18 + r * 21, "".join(hasard.choice("01#/:.+x ") for _ in range(24)), 17, hasard.choice(["#1f1d33", "#2a2650", "#3a3470"]))
+        larg_n = d.largeur("private code", 18, "mono-600") + 34
+        d.rect((il - larg_n) / 2, h / 2 - 21, larg_n, 42, s["fond"], s["acc"], 21)
+        d.texte((il - larg_n) / 2 + 17, h / 2 + 6, "private code", 18, s["texte"], "mono-600")
     d.corps += texte
-    d(f'</g><rect x=".75" y=".75" width="{l - 1.5}" height="{d.h - 1.5}" rx="15.5" fill="none" stroke="{t["bord"]}" stroke-width="1.5"/>')
+    d(f'</g><rect x=".75" y=".75" width="{l - 1.5}" height="{d.h - 1.5}" rx="13.5" fill="none" stroke="{t["bord"]}" stroke-width="1.5"/>')
     d.ecrire(f"projet-{p['id']}-{'mobile-' if mobile else ''}{theme}.svg")
 
 
