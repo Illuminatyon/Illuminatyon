@@ -1,6 +1,8 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/nom-sombre.svg">
-  <img src="images/nom-clair.svg" width="100%" alt="Fabio Guerreiro Marques">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/tableau-mobile-sombre.svg">
+  <source media="(max-width: 600px)" srcset="images/tableau-mobile-clair.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/tableau-sombre.svg">
+  <img src="images/tableau-clair.svg" width="100%" alt="Fabio Guerreiro Marques: live GitHub statistics, top languages and contributions of the last year">
 </picture>
 
 ### Computer science student in Paris. I build web and mobile apps, from the database to the interface.
@@ -17,48 +19,17 @@ I'm in the final year of a BUT in Computer Science at IUT de Montreuil (Paris 8)
 
 ## Projects
 
-### [DraftDB](https://www.fabioguerreiromarques.fr/projets/draftdb)
+<p><a href="https://www.fabioguerreiromarques.fr/projets/draftdb"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/projet-draftdb-mobile-sombre.svg"><source media="(max-width: 600px)" srcset="images/projet-draftdb-mobile-clair.svg"><source media="(prefers-color-scheme: dark)" srcset="images/projet-draftdb-sombre.svg"><img src="images/projet-draftdb-clair.svg" width="100%" alt="DraftDB: design database schemas as a team and compare versions. React, TypeScript, FastAPI, PostgreSQL."></picture></a></p>
 
-<a href="https://www.fabioguerreiromarques.fr/projets/draftdb"><picture><source media="(prefers-color-scheme: dark)" srcset="images/draftdb-sombre.png"><img src="images/draftdb-clair.png" width="100%" alt="The DraftDB editor, showing five linked tables of an online shop"></picture></a>
+<p><a href="https://www.fabioguerreiromarques.fr/projets/tresi"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/projet-tresi-mobile-sombre.svg"><source media="(max-width: 600px)" srcset="images/projet-tresi-mobile-clair.svg"><source media="(prefers-color-scheme: dark)" srcset="images/projet-tresi-sombre.svg"><img src="images/projet-tresi-clair.svg" width="100%" alt="TRESI: shows who is on site at the French defence digital agency. In production since July 2026, private code. Expo, React Native, Supabase."></picture></a></p>
 
-A web app for designing database schemas as a team and comparing their versions. The editor is adapted from [ChartDB](https://github.com/chartdb/chartdb); the server is ours. We are a team of four, and I work on the architecture, front end, back end, tests and CI/CD.
+<p><a href="https://www.fabioguerreiromarques.fr/projets/musicolab"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/projet-musicolab-mobile-sombre.svg"><source media="(max-width: 600px)" srcset="images/projet-musicolab-mobile-clair.svg"><source media="(prefers-color-scheme: dark)" srcset="images/projet-musicolab-sombre.svg"><img src="images/projet-musicolab-clair.svg" width="100%" alt="MusicoLab: tells singers in real time whether they are in tune. React, Web Audio API, Flask."></picture></a></p>
 
-React, TypeScript, FastAPI, PostgreSQL, Docker, Playwright. [Website](https://draftdb-vitrine.vercel.app/) and [code](https://github.com/DraftDB).
+<p><a href="https://www.fabioguerreiromarques.fr/projets/flutter-analyser"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/projet-flutter-mobile-sombre.svg"><source media="(max-width: 600px)" srcset="images/projet-flutter-mobile-clair.svg"><source media="(prefers-color-scheme: dark)" srcset="images/projet-flutter-sombre.svg"><img src="images/projet-flutter-clair.svg" width="100%" alt="Flutter Analyser: measures the vibrations of a wing with an Arduino sensor. Python, NumPy, SciPy."></picture></a></p>
 
-### [TRESI](https://www.fabioguerreiromarques.fr/projets/tresi)
+<p><a href="https://www.fabioguerreiromarques.fr/projets/self-organizing-map"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/projet-som-mobile-sombre.svg"><source media="(max-width: 600px)" srcset="images/projet-som-mobile-clair.svg"><source media="(prefers-color-scheme: dark)" srcset="images/projet-som-sombre.svg"><img src="images/projet-som-clair.svg" width="100%" alt="Self-Organizing Map: a small neural network written from scratch in Java."></picture></a></p>
 
-An app that tracks who is on site for the Commissariat au Numérique de Défense: staff check in from their phone, and administrators follow attendance on a dashboard. I designed and built it alone, and it has been in production since July 2026. The code is private.
-
-Expo, React Native, Supabase, PostgreSQL.
-
-### [MusicoLab](https://www.fabioguerreiromarques.fr/projets/musicolab)
-
-A web app that helps musicians and singers practise. In a team of five, I built the module that tells singers in real time whether they are in tune, working in a pair, and I set up the continuous integration.
-
-React, TypeScript, Web Audio API, Flask. [Code](https://github.com/Illuminatyon/musicolab-front).
-
-### [Flutter Analyser](https://www.fabioguerreiromarques.fr/projets/flutter-analyser)
-
-A tool that measures and analyses the vibrations of a wing-like structure with an Arduino sensor. I wrote it for a friend's physics project, with 36 tests that run without the hardware.
-
-Python, NumPy, SciPy, Arduino. [Code](https://github.com/Illuminatyon/flutter_analyser).
-
-### [Self-Organizing Map](https://www.fabioguerreiromarques.fr/projets/self-organizing-map)
-
-A small neural network written from scratch in Java, with no library. It learns to group the flowers of the Iris dataset by species on its own.
-
-Java. [Code](https://github.com/Illuminatyon/SOM-Java).
-
-[See all my projects](https://www.fabioguerreiromarques.fr/projets)
-
-## What I work with
-
-<table>
-  <tr><th align="left">Languages</th><td>TypeScript, Python, Java, SQL</td></tr>
-  <tr><th align="left">Web and mobile</th><td>React, React Native, FastAPI, Tailwind CSS</td></tr>
-  <tr><th align="left">Data</th><td>PostgreSQL, pandas, NumPy, SciPy</td></tr>
-  <tr><th align="left">Testing and delivery</th><td>pytest, Playwright, Docker, GitHub Actions</td></tr>
-</table>
+Source code: [DraftDB](https://github.com/DraftDB) (editor adapted from [ChartDB](https://github.com/chartdb/chartdb)), [MusicoLab](https://github.com/Illuminatyon/musicolab-front), [Flutter Analyser](https://github.com/Illuminatyon/flutter_analyser), [Self-Organizing Map](https://github.com/Illuminatyon/SOM-Java). More on [my portfolio](https://www.fabioguerreiromarques.fr/projets).
 
 ## Along the way
 
